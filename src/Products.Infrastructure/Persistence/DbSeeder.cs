@@ -1,0 +1,23 @@
+using Products.Domain.Entities;
+
+namespace Products.Infrastructure.Persistence;
+
+public static class DbSeeder
+{
+    public static void Seed(ProductsDbContext db)
+    {
+        if (db.Products.Any())
+        {
+            return;
+        }
+
+        db.Products.AddRange(
+            Product.Create("Classic Tee", "Red", 19.99m, "Cotton crew neck"),
+            Product.Create("Running Shorts", "Blue", 29.50m, "Lightweight training shorts"),
+            Product.Create("Wool Beanie", "Red", 14.00m, null),
+            Product.Create("Canvas Tote", "Green", 12.75m, "Everyday carry bag"),
+            Product.Create("Linen Shirt", "White", 45.00m, "Relaxed fit"));
+
+        db.SaveChanges();
+    }
+}
