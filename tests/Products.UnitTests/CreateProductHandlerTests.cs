@@ -11,7 +11,7 @@ public class CreateProductHandlerTests
 
     public CreateProductHandlerTests()
     {
-        _handler = new CreateProductHandler(_repository, new CreateProductValidator());
+        _handler = new CreateProductHandler(_repository, new FakeEventPublisher(), new CreateProductValidator());
     }
 
     [Fact]

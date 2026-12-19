@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { apiBaseUrl } from './api.config';
 import { LoginResponse } from './models';
 
 const tokenKey = 'products.token';
+const refreshKey = 'products.refresh';
+const expiryKey = 'products.expiry';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -16,18 +18,41 @@ export class AuthService {
     return localStorage.getItem(tokenKey);
   }
 
+  get refreshToken(): string | null {
+    return localStorage.getItem(refreshKey);
+  }
+
   isLoggedIn(): boolean {
-    return !!this.token;
+    const expiry = localStorage.getItem(expiryKey);
+    if (!this.token || !expiry) {
+      return false;
+    }
+
+    return new Date(expiry).getTime() > Date.now();
   }
 
   login(username: string, password: string) {
     return this.http
       .post<LoginResponse>(`${apiBaseUrl}/api/auth/login`, { username, password })
-      .pipe(tap((response) => localStorage.setItem(tokenKey, response.token)));
+      .pipe(tap((response) => this.storeSession(response)));
+  }
+
+  refresh(): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${apiBaseUrl}/api/auth/refresh`, { refreshToken: this.refreshToken })
+      .pipe(tap((response) => this.storeSession(response)));
   }
 
   logout(): void {
     localStorage.removeItem(tokenKey);
+    localStorage.removeItem(refreshKey);
+    localStorage.removeItem(expiryKey);
     this.router.navigate(['/login']);
+  }
+
+  private storeSession(response: LoginResponse): void {
+    localStorage.setItem(tokenKey, response.token);
+    localStorage.setItem(refreshKey, response.refreshToken);
+    localStorage.setItem(expiryKey, response.expiresAtUtc);
   }
 }

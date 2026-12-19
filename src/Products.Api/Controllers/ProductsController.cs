@@ -11,11 +11,22 @@ public sealed class ProductsController : ControllerBase
 {
     private readonly CreateProductHandler _createProduct;
     private readonly GetProductsHandler _getProducts;
+    private readonly GetProductByIdHandler _getProductById;
+    private readonly UpdateProductHandler _updateProduct;
+    private readonly DeleteProductHandler _deleteProduct;
 
-    public ProductsController(CreateProductHandler createProduct, GetProductsHandler getProducts)
+    public ProductsController(
+        CreateProductHandler createProduct,
+        GetProductsHandler getProducts,
+        GetProductByIdHandler getProductById,
+        UpdateProductHandler updateProduct,
+        DeleteProductHandler deleteProduct)
     {
         _createProduct = createProduct;
         _getProducts = getProducts;
+        _getProductById = getProductById;
+        _updateProduct = updateProduct;
+        _deleteProduct = deleteProduct;
     }
 
     [HttpPost]
@@ -28,22 +39,43 @@ public sealed class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProductDto>>> Get(
+    public async Task<ActionResult<PagedProducts>> Get(
         [FromQuery] string? colour,
+        [FromQuery] string? search,
+        [FromQuery] string? sortBy,
+        [FromQuery] string? sortDir,
         [FromQuery] int? page,
         [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _getProducts.HandleAsync(new GetProductsQuery(colour, page, pageSize), cancellationToken);
+        var result = await _getProducts.HandleAsync(
+            new GetProductsQuery(colour, search, sortBy, sortDir, page, pageSize),
+            cancellationToken);
 
-        // Unpaged calls still return a plain JSON array, which matches the original list contract.
-        if (result.Page.HasValue && result.PageSize.HasValue)
-        {
-            Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
-            Response.Headers["X-Page"] = result.Page.Value.ToString();
-            Response.Headers["X-Page-Size"] = result.PageSize.Value.ToString();
-        }
+        return Ok(result);
+    }
 
-        return Ok(result.Items);
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ProductDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var product = await _getProductById.HandleAsync(id, cancellationToken);
+        return Ok(product);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ProductDto>> Update(
+        Guid id,
+        [FromBody] UpdateProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var updated = await _updateProduct.HandleAsync(id, request, cancellationToken);
+        return Ok(updated);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await _deleteProduct.HandleAsync(id, cancellationToken);
+        return NoContent();
     }
 }

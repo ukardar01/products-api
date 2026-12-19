@@ -1,22 +1,23 @@
 # Products
 
-.NET 8 Products API with an Angular UI. The API uses Clean Architecture and JWT auth. SQLite is used for local storage.
+.NET 8 Products API with an Angular UI. The API uses Clean Architecture and JWT auth.
 
 ## What is included
 
 - Anonymous `GET /health`
-- `POST /api/auth/login` for a demo token
-- Secured `POST /api/products`
-- Secured `GET /api/products`
-- Colour filter: `GET /api/products?colour=red`
-- Optional paging: `GET /api/products?page=1&pageSize=5`
+- `POST /api/auth/login` and `POST /api/auth/refresh`
+- Secured product create, list, get by id, update, and delete
+- Colour filter, name search, sorting, and paging
 - Unit and integration tests
 - Angular client
+- Docker Compose with PostgreSQL
 
 Demo login:
 
 - Username: `admin`
 - Password: `Password123!`
+
+Local development reads the JWT key and password hash from `appsettings.Development.json`. For any shared environment, set `Jwt__Key` and `DemoAuth__PasswordHash` instead of committing secrets.
 
 ## Run the API
 
@@ -26,7 +27,13 @@ dotnet test
 dotnet run --project src/Products.Api --launch-profile http
 ```
 
-The API listens on `http://localhost:5106`. Swagger is at `/swagger`.
+The HTTP profile listens on `http://localhost:5106`. The HTTPS profile is also available:
+
+```bash
+dotnet run --project src/Products.Api --launch-profile https
+```
+
+Swagger is at `/swagger` in Development.
 
 ## Run the UI
 
@@ -37,6 +44,20 @@ npm start
 ```
 
 Open `http://localhost:4200`.
+
+To run the Angular tests:
+
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+The UI is on `http://localhost:4200` and the API is on `http://localhost:5106`.
 
 ## Project layout
 
@@ -88,10 +109,10 @@ A typical flow:
 2. Orders uses that catalogue data and publishes `OrderPlaced`.
 3. Payments takes payment for the order and publishes the result.
 
-This repo implements the Products HTTP API only. Event publishing is left as the next step. An `IEventPublisher` in Application would keep that change out of the domain model.
+Create, update, and delete currently publish through `IEventPublisher`. The default implementation writes the event to the application log so a broker can be added later without changing the use cases.
 
 ## Scaling notes
 
 The API is stateless. JWT is checked on each request, so more than one instance can run behind a load balancer.
 
-List queries filter by colour in the database and support optional paging. SQLite is enough for local use. The repository boundary is there so the database can be swapped later without changing the use cases.
+List queries filter, search, and sort in the database. Local runs use SQLite. Docker Compose uses PostgreSQL, which is the better fit when more than one API instance is running.

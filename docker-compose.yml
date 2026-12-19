@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
+    ports:
+      - "5432:5432"
+    volumes:
+      - products-data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Products.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__Provider: Postgres
+      ConnectionStrings__Products: Host=postgres;Database=products;Username=products;Password=products
+      Jwt__Key: dev-only-signing-key-change-before-sharing-32
+      DemoAuth__PasswordHash: 100000.gj1i9YVYYpMPMM8p1MD4mg==.EpjGpeiezAMadIcXZ5B10ggtRoIdOis8O+LNN+TGHZI=
+      Cors__Origins__0: http://localhost:4200
+    ports:
+      - "5106:8080"
+    depends_on:
+      - postgres
+
+  ui:
+    build:
+      context: ./web/products-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+volumes:
+  products-data:

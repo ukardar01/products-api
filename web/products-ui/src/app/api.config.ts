@@ -1,1 +1,3 @@
-export const apiBaseUrl = 'http://localhost:5106';
+import { environment } from '../environments/environment';
+
+export const apiBaseUrl = environment.apiBaseUrl;

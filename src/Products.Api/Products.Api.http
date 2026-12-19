@@ -1,4 +1,7 @@
 @Products.Api_HostAddress = http://localhost:5106
+@token = replace-with-access-token
+@refresh = replace-with-refresh-token
+@productId = replace-with-product-id
 
 GET {{Products.Api_HostAddress}}/health
 Accept: application/json
@@ -12,5 +15,55 @@ Content-Type: application/json
   "username": "admin",
   "password": "Password123!"
 }
+
+###
+
+POST {{Products.Api_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+###
+
+GET {{Products.Api_HostAddress}}/api/products?colour=red&search=tee&sortBy=price&sortDir=desc&page=1&pageSize=5
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Products.Api_HostAddress}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
+
+###
+
+POST {{Products.Api_HostAddress}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Desk Lamp",
+  "colour": "Black",
+  "price": 34.50,
+  "description": "Adjustable arm"
+}
+
+###
+
+PUT {{Products.Api_HostAddress}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Desk Lamp",
+  "colour": "White",
+  "price": 36.00,
+  "description": "LED"
+}
+
+###
+
+DELETE {{Products.Api_HostAddress}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
 
 ###

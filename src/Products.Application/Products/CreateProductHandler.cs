@@ -7,11 +7,16 @@ namespace Products.Application.Products;
 public sealed class CreateProductHandler
 {
     private readonly IProductRepository _products;
+    private readonly IEventPublisher _events;
     private readonly IValidator<CreateProductRequest> _validator;
 
-    public CreateProductHandler(IProductRepository products, IValidator<CreateProductRequest> validator)
+    public CreateProductHandler(
+        IProductRepository products,
+        IEventPublisher events,
+        IValidator<CreateProductRequest> validator)
     {
         _products = products;
+        _events = events;
         _validator = validator;
     }
 
@@ -22,6 +27,8 @@ public sealed class CreateProductHandler
         var product = Product.Create(request.Name, request.Colour, request.Price, request.Description);
         await _products.AddAsync(product, cancellationToken);
 
-        return ProductDto.FromEntity(product);
+        var dto = ProductDto.FromEntity(product);
+        await _events.PublishAsync("ProductCreated", dto, cancellationToken);
+        return dto;
     }
 }

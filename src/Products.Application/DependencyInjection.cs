@@ -13,7 +13,11 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
         services.AddScoped<CreateProductHandler>();
         services.AddScoped<GetProductsHandler>();
+        services.AddScoped<GetProductByIdHandler>();
+        services.AddScoped<UpdateProductHandler>();
+        services.AddScoped<DeleteProductHandler>();
         services.AddScoped<LoginHandler>();
+        services.AddScoped<RefreshHandler>();
         services.AddOptions<PagingOptions>();
 
         return services;

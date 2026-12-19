@@ -16,7 +16,9 @@ public static class DbSeeder
             Product.Create("Running Shorts", "Blue", 29.50m, "Lightweight training shorts"),
             Product.Create("Wool Beanie", "Red", 14.00m, null),
             Product.Create("Canvas Tote", "Green", 12.75m, "Everyday carry bag"),
-            Product.Create("Linen Shirt", "White", 45.00m, "Relaxed fit"));
+            Product.Create("Linen Shirt", "White", 45.00m, "Relaxed fit"),
+            Product.Create("Denim Jacket", "Blue", 68.00m, "Washed finish"),
+            Product.Create("Leather Belt", "Black", 22.50m, null));
 
         db.SaveChanges();
     }

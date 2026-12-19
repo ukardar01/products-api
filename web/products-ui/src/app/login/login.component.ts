@@ -24,6 +24,7 @@ export class LoginComponent {
   });
 
   submit(): void {
+    this.form.markAllAsTouched();
     if (this.form.invalid || this.submitting) {
       return;
     }

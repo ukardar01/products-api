@@ -49,8 +49,31 @@ form,
 }
 
 .filters {
-  grid-template-columns: 160px auto auto;
+  grid-template-columns: 140px 120px 110px 120px auto auto;
   align-items: center;
+}
+
+select {
+  padding: 8px;
+  border: 1px solid #bbb;
+  background: #fff;
+}
+
+.field-error {
+  color: #a32020;
+  font-size: 12px;
+}
+
+.success {
+  color: #1d6b3a;
+}
+
+.state {
+  color: #555;
+}
+
+.table-wrap {
+  overflow-x: auto;
 }
 
 label {
@@ -77,6 +100,37 @@ button.link {
   background: transparent;
   color: inherit;
   border: 1px solid currentColor;
+}
+
+button.secondary.dark {
+  color: #1f4b7a;
+}
+
+button.icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: transparent;
+  color: #1f4b7a;
+  border: 0;
+}
+
+button.icon.danger {
+  color: #a32020;
+  background: transparent;
+}
+
+button.icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 button.link {
@@ -110,13 +164,68 @@ td {
 
 .pager {
   display: flex;
-  gap: 12px;
+  justify-content: center;
   align-items: center;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f4b7a;
+  border: 1px solid #d5dde6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-btn.active {
+  background: #1f4b7a;
+  color: #fff;
+  border-color: #1f4b7a;
+}
+
+.page-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .error {
   color: #a32020;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  padding: 20px;
+  border: 1px solid #d9d9d9;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button.danger-fill {
+  background: #a32020;
 }
 
 @media (max-width: 800px) {
@@ -128,5 +237,23 @@ td {
   .filters {
     display: grid;
     grid-template-columns: 1fr;
+  }
+
+  table,
+  thead,
+  tbody,
+  th,
+  td,
+  tr {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    border-bottom: 1px solid #eee;
+    padding: 8px 0;
   }
 }

@@ -31,4 +31,9 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator
 
         return (new JwtSecurityTokenHandler().WriteToken(token), expires);
     }
+
+    public string GenerateRefreshToken()
+    {
+        return Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+    }
 }

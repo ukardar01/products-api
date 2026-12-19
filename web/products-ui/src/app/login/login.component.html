@@ -7,11 +7,17 @@
       <label>
         Username
         <input formControlName="username" autocomplete="username" />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <span class="error">Username is required.</span>
+        }
       </label>
 
       <label>
         Password
         <input type="password" formControlName="password" autocomplete="current-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="error">Password is required.</span>
+        }
       </label>
 
       @if (error) {

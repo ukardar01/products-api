@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Abstractions;
 using Products.Application.Common;
 using Products.Infrastructure.Auth;
+using Products.Infrastructure.Events;
 using Products.Infrastructure.Persistence;
 
 namespace Products.Infrastructure;
@@ -14,9 +15,24 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("Products")
             ?? "Data Source=products.db";
+        var provider = configuration["Database:Provider"] ?? "Sqlite";
 
-        services.AddDbContext<ProductsDbContext>(options => options.UseSqlite(connectionString));
+        services.AddDbContext<ProductsDbContext>(options =>
+        {
+            if (provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseNpgsql(connectionString);
+            }
+            else
+            {
+                options.UseSqlite(connectionString);
+            }
+        });
+
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddSingleton<IEventPublisher, LoggingEventPublisher>();
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<DemoAuthOptions>(configuration.GetSection(DemoAuthOptions.SectionName));
