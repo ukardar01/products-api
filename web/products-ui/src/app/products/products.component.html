@@ -1,6 +1,9 @@
 <header class="topbar">
   <h1>Products</h1>
-  <button type="button" class="link" (click)="logout()">Log out</button>
+  <div class="topbar-actions">
+    <a routerLink="/architecture">Architecture</a>
+    <button type="button" class="link" (click)="logout()">Log out</button>
+  </div>
 </header>
 
 <main class="layout">
@@ -79,13 +82,6 @@
         <option [value]="option"></option>
       }
     </datalist>
-
-    @if (success) {
-      <p class="success">{{ success }}</p>
-    }
-    @if (error) {
-      <p class="error">{{ error }}</p>
-    }
 
     @if (loading) {
       <p class="state">Loading products...</p>

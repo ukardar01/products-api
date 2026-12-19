@@ -1,0 +1,47 @@
+<main class="page">
+  <section class="card">
+    <h1>Create account</h1>
+    <p class="hint">Sign up to manage the catalogue.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Username
+        <input formControlName="username" autocomplete="username" />
+        @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+          <span class="error">Username is required.</span>
+        } @else if (form.controls.username.touched && form.controls.username.hasError('minlength')) {
+          <span class="error">Username must be at least 3 characters.</span>
+        }
+      </label>
+
+      <label>
+        Password
+        <input type="password" formControlName="password" autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="error">Password is required.</span>
+        } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+          <span class="error">Password must be at least 8 characters.</span>
+        }
+      </label>
+
+      <label>
+        Confirm password
+        <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+        @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) {
+          <span class="error">Confirm your password.</span>
+        }
+      </label>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <button type="submit" [disabled]="form.invalid || submitting">
+        {{ submitting ? 'Creating account...' : 'Sign up' }}
+      </button>
+    </form>
+    <p class="architecture-link">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </section>
+</main>

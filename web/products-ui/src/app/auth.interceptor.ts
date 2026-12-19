@@ -5,7 +5,10 @@ import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
-  const isAuthCall = req.url.includes('/api/auth/login') || req.url.includes('/api/auth/refresh');
+  const isAuthCall =
+    req.url.includes('/api/auth/login') ||
+    req.url.includes('/api/auth/register') ||
+    req.url.includes('/api/auth/refresh');
   const token = auth.token;
   const authorised = !isAuthCall && token
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })

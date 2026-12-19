@@ -1,20 +1,23 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { Product } from '../models';
 import { ProductService } from '../product.service';
+import { ToastService } from '../toast.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, CurrencyPipe, DatePipe],
+  imports: [ReactiveFormsModule, FormsModule, CurrencyPipe, DatePipe, RouterLink],
   templateUrl: './products.component.html',
   styleUrl: './products.component.css'
 })
 export class ProductsComponent implements OnInit {
   private readonly productsApi = inject(ProductService);
   private readonly auth = inject(AuthService);
+  private readonly toasts = inject(ToastService);
   private readonly fb = inject(FormBuilder);
 
   readonly colours = ['Red', 'Blue', 'Green', 'White', 'Black', 'Grey'];
@@ -28,8 +31,6 @@ export class ProductsComponent implements OnInit {
   pageSize = 5;
   totalCount = 0;
   loading = false;
-  error = '';
-  success = '';
   saving = false;
   editingId: string | null = null;
   pendingDelete: Product | null = null;
@@ -59,7 +60,6 @@ export class ProductsComponent implements OnInit {
 
   load(): void {
     this.loading = true;
-    this.error = '';
 
     this.productsApi
       .getProducts({
@@ -77,7 +77,7 @@ export class ProductsComponent implements OnInit {
           this.loading = false;
         },
         error: () => {
-          this.error = 'Could not load products.';
+          this.toasts.error('Could not load products.');
           this.loading = false;
         }
       });
@@ -120,8 +120,6 @@ export class ProductsComponent implements OnInit {
 
   startEdit(product: Product): void {
     this.editingId = product.id;
-    this.error = '';
-    this.success = '';
     this.productsApi.getProduct(product.id).subscribe({
       next: (latest) => {
         this.form.setValue({
@@ -132,7 +130,7 @@ export class ProductsComponent implements OnInit {
         });
       },
       error: () => {
-        this.error = 'Could not load the product for editing.';
+        this.toasts.error('Could not load the product for editing.');
       }
     });
   }
@@ -168,8 +166,6 @@ export class ProductsComponent implements OnInit {
     }
 
     this.saving = true;
-    this.error = '';
-    this.success = '';
 
     const value = this.form.getRawValue();
     const payload = {
@@ -188,14 +184,14 @@ export class ProductsComponent implements OnInit {
       next: () => {
         this.cancelEdit();
         this.saving = false;
-        this.success = editingId ? 'Product updated.' : 'Product created.';
+        this.toasts.success(editingId ? 'Product updated.' : 'Product created.');
         if (!editingId) {
           this.page = 1;
         }
         this.load();
       },
       error: () => {
-        this.error = editingId ? 'Could not update the product.' : 'Could not create the product.';
+        this.toasts.error(editingId ? 'Could not update the product.' : 'Could not create the product.');
         this.saving = false;
       }
     });
@@ -215,8 +211,6 @@ export class ProductsComponent implements OnInit {
       return;
     }
 
-    this.error = '';
-    this.success = '';
     this.productsApi.deleteProduct(product.id).subscribe({
       next: () => {
         if (this.editingId === product.id) {
@@ -226,12 +220,12 @@ export class ProductsComponent implements OnInit {
           this.page -= 1;
         }
         this.pendingDelete = null;
-        this.success = 'Product deleted.';
+        this.toasts.success('Product deleted.');
         this.load();
       },
       error: () => {
         this.pendingDelete = null;
-        this.error = 'Could not delete the product.';
+        this.toasts.error('Could not delete the product.');
       }
     });
   }

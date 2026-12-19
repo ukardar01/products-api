@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Products.Api.Middleware;
@@ -126,7 +127,8 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
-    DbSeeder.Seed(db);
+    var demoAuth = scope.ServiceProvider.GetRequiredService<IOptions<DemoAuthOptions>>().Value;
+    DbSeeder.Seed(db, demoAuth);
 }
 
 app.UseMiddleware<CorrelationIdMiddleware>();

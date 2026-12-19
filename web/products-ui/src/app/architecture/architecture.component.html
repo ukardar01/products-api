@@ -1,0 +1,90 @@
+<header class="topbar">
+  <h1>Architecture</h1>
+  <a [routerLink]="auth.isLoggedIn() ? '/products' : '/login'">
+    {{ auth.isLoggedIn() ? 'Back to products' : 'Back to login' }}
+  </a>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <h2>Event-driven layout</h2>
+    <p>
+      The Products service can sit behind a gateway with Orders and Payments.
+      Each service owns its data and publishes events to a shared bus.
+    </p>
+  </section>
+
+  <section class="diagram" aria-label="Products event-driven architecture diagram">
+    <div class="node client">Angular UI</div>
+    <div class="arrow">HTTP</div>
+    <div class="node gateway">API Gateway</div>
+    <div class="split">
+      <div class="service">
+        <div class="node products">Products</div>
+        <div class="db">Products DB</div>
+      </div>
+      <div class="service">
+        <div class="node orders">Orders</div>
+        <div class="db">Orders DB</div>
+      </div>
+      <div class="service">
+        <div class="node payments">Payments</div>
+        <div class="db">Payments DB</div>
+      </div>
+    </div>
+    <div class="events">
+      <span>ProductCreated</span>
+      <span>OrderPlaced</span>
+      <span>PaymentCompleted</span>
+    </div>
+    <div class="node bus">Event Bus</div>
+  </section>
+
+  <section class="flow" aria-label="Sale flow diagram">
+    <h2>How a sale moves through the system</h2>
+    <p>Services do not call each other directly. Each step writes to its own database, then publishes the next event.</p>
+
+    <ol class="timeline">
+      <li>
+        <div class="rail"><span class="dot">1</span><span class="line"></span></div>
+        <div class="step">
+          <strong>Shopper creates a product</strong>
+          <p>The Angular UI sends the request through the API gateway to Products.</p>
+          <div class="path">Angular UI → API Gateway → Products</div>
+        </div>
+      </li>
+      <li>
+        <div class="rail"><span class="dot">2</span><span class="line"></span></div>
+        <div class="step">
+          <strong>Products stores it and announces it</strong>
+          <p>Products saves the product in Products DB, then publishes the event.</p>
+          <div class="path">Products → Products DB → <span>ProductCreated</span> → Event Bus</div>
+        </div>
+      </li>
+      <li>
+        <div class="rail"><span class="dot">3</span><span class="line"></span></div>
+        <div class="step">
+          <strong>Orders places the order</strong>
+          <p>Orders receives <span>ProductCreated</span>, records the order, and publishes the next event.</p>
+          <div class="path">Event Bus → Orders → Orders DB → <span>OrderPlaced</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="rail"><span class="dot">4</span><span class="line"></span></div>
+        <div class="step">
+          <strong>Payments takes the payment</strong>
+          <p>Payments receives <span>OrderPlaced</span>, records the result, and publishes it.</p>
+          <div class="path">Event Bus → Payments → Payments DB → <span>PaymentCompleted</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="rail"><span class="dot">5</span></div>
+        <div class="step">
+          <strong>Other services react</strong>
+          <p>Products can listen for <span>OrderPlaced</span> later, for example to adjust stock, without Orders calling it directly.</p>
+          <div class="path">Event Bus → Products, Orders, or Payments</div>
+        </div>
+      </li>
+    </ol>
+  </section>
+</main>

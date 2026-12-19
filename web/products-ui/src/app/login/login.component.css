@@ -57,3 +57,12 @@ button:disabled {
   margin: 0;
   color: #a32020;
 }
+
+.architecture-link {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+.architecture-link a {
+  color: #1f4b7a;
+}

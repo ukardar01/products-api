@@ -10,6 +10,7 @@ public sealed class ProductsDbContext : DbContext
     }
 
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -23,6 +24,15 @@ public sealed class ProductsDbContext : DbContext
             entity.Property(x => x.Description).HasMaxLength(500);
             entity.HasIndex(x => x.Colour);
             entity.HasIndex(x => x.Name);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Username).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.NormalizedUsername).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.PasswordHash).HasMaxLength(200).IsRequired();
+            entity.HasIndex(x => x.NormalizedUsername).IsUnique();
         });
 
         modelBuilder.Entity<RefreshToken>(entity =>

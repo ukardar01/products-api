@@ -37,6 +37,12 @@ export class AuthService {
       .pipe(tap((response) => this.storeSession(response)));
   }
 
+  register(username: string, password: string) {
+    return this.http
+      .post<LoginResponse>(`${apiBaseUrl}/api/auth/register`, { username, password })
+      .pipe(tap((response) => this.storeSession(response)));
+  }
+
   refresh(): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${apiBaseUrl}/api/auth/refresh`, { refreshToken: this.refreshToken })

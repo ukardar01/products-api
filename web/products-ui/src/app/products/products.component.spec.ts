@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../auth.service';
 import { ProductService } from '../product.service';
+import { ToastService } from '../toast.service';
 import { ProductsComponent } from './products.component';
 
 describe('ProductsComponent', () => {
@@ -25,6 +27,7 @@ describe('ProductsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductsComponent],
       providers: [
+        provideRouter([]),
         { provide: ProductService, useValue: productsApi },
         { provide: AuthService, useValue: { logout: () => undefined } }
       ]
@@ -53,5 +56,6 @@ describe('ProductsComponent', () => {
 
     fixture.componentInstance.confirmDelete();
     expect(productsApi.deleteProduct).toHaveBeenCalledWith('1');
+    expect(TestBed.inject(ToastService).toasts()[0].message).toBe('Product deleted.');
   });
 });

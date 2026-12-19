@@ -5,7 +5,7 @@
 ## What is included
 
 - Anonymous `GET /health`
-- `POST /api/auth/login` and `POST /api/auth/refresh`
+- `POST /api/auth/register`, `POST /api/auth/login`, and `POST /api/auth/refresh`
 - Secured product create, list, get by id, update, and delete
 - Colour filter, name search, sorting, and paging
 - Unit and integration tests
@@ -16,6 +16,8 @@ Demo login:
 
 - Username: `admin`
 - Password: `Password123!`
+
+You can also create another account from the sign-up page. New users are stored in the database and can sign in with the username and password they chose.
 
 Local development reads the JWT key and password hash from `appsettings.Development.json`. For any shared environment, set `Jwt__Key` and `DemoAuth__PasswordHash` instead of committing secrets.
 
@@ -43,7 +45,7 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200`.
+Open `http://localhost:4200`. The architecture diagram is linked from the login page and the products header.
 
 To run the Angular tests:
 

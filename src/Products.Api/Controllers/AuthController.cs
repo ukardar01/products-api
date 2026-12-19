@@ -11,12 +11,25 @@ namespace Products.Api.Controllers;
 public sealed class AuthController : ControllerBase
 {
     private readonly LoginHandler _loginHandler;
+    private readonly RegisterHandler _registerHandler;
     private readonly RefreshHandler _refreshHandler;
 
-    public AuthController(LoginHandler loginHandler, RefreshHandler refreshHandler)
+    public AuthController(
+        LoginHandler loginHandler,
+        RegisterHandler registerHandler,
+        RefreshHandler refreshHandler)
     {
         _loginHandler = loginHandler;
+        _registerHandler = registerHandler;
         _refreshHandler = refreshHandler;
+    }
+
+    [HttpPost("register")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _registerHandler.HandleAsync(request, cancellationToken);
+        return Created("/api/auth/login", result);
     }
 
     [HttpPost("login")]

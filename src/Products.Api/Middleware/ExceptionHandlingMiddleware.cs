@@ -44,6 +44,15 @@ public sealed class ExceptionHandlingMiddleware
                 Detail = ex.Message
             });
         }
+        catch (ConflictException ex)
+        {
+            await WriteProblemAsync(context, new ProblemDetails
+            {
+                Status = (int)HttpStatusCode.Conflict,
+                Title = "Conflict",
+                Detail = ex.Message
+            });
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");

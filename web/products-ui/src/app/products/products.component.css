@@ -12,6 +12,16 @@
   font-size: 20px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar a {
+  color: #fff;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -62,10 +72,6 @@ select {
 .field-error {
   color: #a32020;
   font-size: 12px;
-}
-
-.success {
-  color: #1d6b3a;
 }
 
 .state {
@@ -194,10 +200,6 @@ td {
   width: 16px;
   height: 16px;
   fill: currentColor;
-}
-
-.error {
-  color: #a32020;
 }
 
 .modal-backdrop {

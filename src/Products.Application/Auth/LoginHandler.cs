@@ -26,7 +26,7 @@ public sealed class LoginHandler
     {
         await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-        if (!_authenticator.ValidateCredentials(request.Username, request.Password))
+        if (!await _authenticator.ValidateCredentialsAsync(request.Username, request.Password, cancellationToken))
         {
             return null;
         }

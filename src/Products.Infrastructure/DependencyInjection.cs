@@ -30,6 +30,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddSingleton<IEventPublisher, LoggingEventPublisher>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
@@ -39,7 +40,7 @@ public static class DependencyInjection
         services.Configure<PagingOptions>(configuration.GetSection(PagingOptions.SectionName));
 
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
-        services.AddSingleton<IUserAuthenticator, DemoUserAuthenticator>();
+        services.AddScoped<IUserAuthenticator, DbUserAuthenticator>();
 
         return services;
     }

@@ -33,6 +33,20 @@ describe('AuthService', () => {
     expect(service.token).toBe('access');
   });
 
+  it('stores the session after sign-up', () => {
+    service.register('sam', 'Password123!').subscribe();
+
+    const request = http.expectOne('http://localhost:5106/api/auth/register');
+    request.flush({
+      token: 'access',
+      refreshToken: 'refresh',
+      expiresAtUtc: new Date(Date.now() + 60_000).toISOString()
+    });
+
+    expect(service.isLoggedIn()).toBeTrue();
+    expect(service.token).toBe('access');
+  });
+
   it('treats an expired token as logged out', () => {
     localStorage.setItem('products.token', 'access');
     localStorage.setItem('products.expiry', new Date(Date.now() - 60_000).toISOString());

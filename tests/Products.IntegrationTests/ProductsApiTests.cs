@@ -47,6 +47,40 @@ public class ProductsApiTests : IClassFixture<ProductsApiFactory>
     }
 
     [Fact]
+    public async Task Register_creates_a_user_who_can_log_in()
+    {
+        var username = $"user-{Guid.NewGuid():N}"[..12];
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(username, "Password123!"));
+
+        registerResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        var registered = await registerResponse.Content.ReadFromJsonAsync<LoginResponse>();
+        registered.Should().NotBeNull();
+        registered!.Token.Should().NotBeNullOrWhiteSpace();
+
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new LoginRequest(username, "Password123!"));
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", registered.Token);
+        var listResponse = await _client.GetAsync("/api/products");
+        listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Register_rejects_a_duplicate_username()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest("admin", "Password123!"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+    }
+
+    [Fact]
     public async Task Login_returns_token_for_valid_credentials()
     {
         var payload = await LoginAsync();

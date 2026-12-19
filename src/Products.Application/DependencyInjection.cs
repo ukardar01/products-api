@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<UpdateProductHandler>();
         services.AddScoped<DeleteProductHandler>();
         services.AddScoped<LoginHandler>();
+        services.AddScoped<RegisterHandler>();
         services.AddScoped<RefreshHandler>();
         services.AddOptions<PagingOptions>();
 

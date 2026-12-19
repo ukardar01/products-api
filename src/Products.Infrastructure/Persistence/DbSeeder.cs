@@ -1,11 +1,14 @@
 using Products.Domain.Entities;
+using Products.Infrastructure.Auth;
 
 namespace Products.Infrastructure.Persistence;
 
 public static class DbSeeder
 {
-    public static void Seed(ProductsDbContext db)
+    public static void Seed(ProductsDbContext db, DemoAuthOptions demoAuth)
     {
+        SeedAdmin(db, demoAuth);
+
         if (db.Products.Any())
         {
             return;
@@ -20,6 +23,19 @@ public static class DbSeeder
             Product.Create("Denim Jacket", "Blue", 68.00m, "Washed finish"),
             Product.Create("Leather Belt", "Black", 22.50m, null));
 
+        db.SaveChanges();
+    }
+
+    private static void SeedAdmin(ProductsDbContext db, DemoAuthOptions demoAuth)
+    {
+        if (db.Users.Any()
+            || string.IsNullOrWhiteSpace(demoAuth.Username)
+            || string.IsNullOrWhiteSpace(demoAuth.PasswordHash))
+        {
+            return;
+        }
+
+        db.Users.Add(User.Create(demoAuth.Username, demoAuth.PasswordHash));
         db.SaveChanges();
     }
 }
